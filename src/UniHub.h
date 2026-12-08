@@ -19,18 +19,29 @@ enum UNIHubPin : uint8_t {
 };
 
 static const uint16_t UNI_HUB_DEVICE_ID = 0x0001;
+static const uint16_t UNI_LIGHT_DEVICE_ID = 0x0002;
 
 class UniHub {
 public:
+    // Выбор первой найденной насадки UNISens.
     UniHub();
+
+    // Выбор по Device ID.
     UniHub(UniAttachmentManager& manager, uint16_t deviceId);
+
+    // Выбор конкретной насадки по UID.
+    UniHub(const uint8_t uid[12]);
+
+    // Выбор по UID с указанием менеджера.
+    UniHub(UniAttachmentManager& manager,
+           const uint8_t uid[12]);
 
     bool begin();
 
     bool isConnected() const;
     uint8_t address() const;
 
-    // Цифровые операции
+    // Цифровые и аналоговые операции.
     bool pinMode(uint8_t pin, uint8_t mode);
     bool digitalWrite(uint8_t pin, bool value);
     int digitalRead(uint8_t pin);
@@ -45,7 +56,13 @@ private:
                  uint8_t& responseLength);
 
     UniAttachmentManager& _manager;
+
     uint16_t _deviceId;
+
+    uint8_t _uid[12];
+
+    bool _useUID;
+
     uint8_t _address;
 };
 

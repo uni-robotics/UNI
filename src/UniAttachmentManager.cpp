@@ -156,6 +156,27 @@ int8_t UniAttachmentManager::findById(uint16_t deviceId) const {
     return -1;
 }
 
+int8_t UniAttachmentManager::findByUID(const uint8_t uid[12]) const {
+    if (uid == nullptr) {
+        return -1;
+    }
+
+    for (uint8_t i = 0; i < _count; ++i) {
+
+        // Пропускаем устройства, UID которых не удалось прочитать.
+        if (!_devices[i].uidValid) {
+            continue;
+        }
+
+        // Сравниваем все 12 байт уникального идентификатора.
+        if (memcmp(_devices[i].uid, uid, 12) == 0) {
+            return (int8_t)i;
+        }
+    }
+
+    return -1;
+}
+
 UniAttachmentProtocol& UniAttachmentManager::protocol() {
     return _protocol;
 }

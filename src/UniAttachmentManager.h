@@ -29,9 +29,14 @@ public:
     uint8_t discover();
 
     uint8_t count() const;
+
     const UniAttachmentInfo* device(uint8_t index) const;
 
+    // Поиск насадки по типу.
     int8_t findById(uint16_t deviceId) const;
+
+    // Поиск конкретной насадки по уникальному UID.
+    int8_t findByUID(const uint8_t uid[12]) const;
 
     bool ping(uint8_t address);
 
@@ -49,7 +54,6 @@ private:
 };
 
 // Общий менеджер насадок для всей библиотеки UNI.
-// Его используют UniBase и драйверы насадок.
 UniAttachmentManager& uniAttachmentManager();
 
 #endif

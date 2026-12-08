@@ -1,20 +1,73 @@
 
 #include "UNIHub.h"
+#include <string.h>
 
+// =====================================================
+// Конструкторы
+// =====================================================
+
+// Выбор первой найденной насадки UNISens по Device ID.
 UniHub::UniHub()
     : _manager(uniAttachmentManager()),
       _deviceId(UNI_HUB_DEVICE_ID),
+      _useUID(false),
       _address(0) {
+
+    memset(_uid, 0, sizeof(_uid));
 }
 
+// Выбор насадки по Device ID с указанием менеджера.
 UniHub::UniHub(UniAttachmentManager& manager, uint16_t deviceId)
     : _manager(manager),
       _deviceId(deviceId),
+      _useUID(false),
       _address(0) {
+
+    memset(_uid, 0, sizeof(_uid));
 }
 
+// Выбор конкретной насадки по UID.
+UniHub::UniHub(const uint8_t uid[12])
+    : _manager(uniAttachmentManager()),
+      _deviceId(0),
+      _useUID(true),
+      _address(0) {
+
+    if (uid != nullptr) {
+        memcpy(_uid, uid, sizeof(_uid));
+    } else {
+        memset(_uid, 0, sizeof(_uid));
+    }
+}
+
+// Выбор по UID с указанием менеджера.
+UniHub::UniHub(UniAttachmentManager& manager,
+               const uint8_t uid[12])
+    : _manager(manager),
+      _deviceId(0),
+      _useUID(true),
+      _address(0) {
+
+    if (uid != nullptr) {
+        memcpy(_uid, uid, sizeof(_uid));
+    } else {
+        memset(_uid, 0, sizeof(_uid));
+    }
+}
+
+
+// =====================================================
+// Выбор насадки
+// =====================================================
+
 bool UniHub::begin() {
-    int8_t index = _manager.findById(_deviceId);
+    int8_t index;
+
+    if (_useUID) {
+        index = _manager.findByUID(_uid);
+    } else {
+        index = _manager.findById(_deviceId);
+    }
 
     if (index < 0) {
         _address = 0;
@@ -24,25 +77,29 @@ bool UniHub::begin() {
     const UniAttachmentInfo* info =
         _manager.device((uint8_t)index);
 
-    _address = info ? info->address : 0;
+    if (info == nullptr || info->deviceId != UNI_HUB_DEVICE_ID) {
+        _address = 0;
+        return false;
+    }
 
+    _address = info->address;
     return _address != 0;
 }
 
-bool UniHub::isConnected() const {
-    if (_address != 0) {
-        return true;
-    }
 
-    return _manager.findById(_deviceId) >= 0;
+bool UniHub::isConnected() const {
+    return address() != 0;
 }
 
-uint8_t UniHub::address() const {
-    if (_address != 0) {
-        return _address;
-    }
 
-    int8_t index = _manager.findById(_deviceId);
+uint8_t UniHub::address() const {
+    int8_t index;
+
+    if (_useUID) {
+        index = _manager.findByUID(_uid);
+    } else {
+        index = _manager.findById(_deviceId);
+    }
 
     if (index < 0) {
         return 0;
@@ -51,14 +108,24 @@ uint8_t UniHub::address() const {
     const UniAttachmentInfo* info =
         _manager.device((uint8_t)index);
 
-    return info ? info->address : 0;
+    if (info == nullptr || info->deviceId != UNI_HUB_DEVICE_ID) {
+        return 0;
+    }
+
+    return info->address;
 }
+
+
+// =====================================================
+// Отправка команды
+// =====================================================
 
 bool UniHub::command(uint8_t cmd,
                      const uint8_t* payload,
                      uint8_t payloadLength,
                      uint8_t* response,
                      uint8_t& responseLength) {
+
     if (_address == 0 && !begin()) {
         return false;
     }
@@ -73,7 +140,13 @@ bool UniHub::command(uint8_t cmd,
     );
 }
 
+
+// =====================================================
+// Настройка режима контакта
+// =====================================================
+
 bool UniHub::pinMode(uint8_t pin, uint8_t mode) {
+
     if (pin > 7) {
         return false;
     }
@@ -102,7 +175,13 @@ bool UniHub::pinMode(uint8_t pin, uint8_t mode) {
     );
 }
 
+
+// =====================================================
+// Цифровая запись
+// =====================================================
+
 bool UniHub::digitalWrite(uint8_t pin, bool value) {
+
     if (pin > 7) {
         return false;
     }
@@ -124,7 +203,13 @@ bool UniHub::digitalWrite(uint8_t pin, bool value) {
     );
 }
 
+
+// =====================================================
+// Цифровое чтение
+// =====================================================
+
 int UniHub::digitalRead(uint8_t pin) {
+
     if (pin > 7) {
         return -1;
     }
@@ -145,7 +230,13 @@ int UniHub::digitalRead(uint8_t pin) {
     return response[1] ? HIGH : LOW;
 }
 
+
+// =====================================================
+// Аналоговое чтение ADC
+// =====================================================
+
 int UniHub::analogRead(uint8_t pin) {
+
     if (pin > 4) {
         return -1;
     }
@@ -167,14 +258,17 @@ int UniHub::analogRead(uint8_t pin) {
 }
 
 
-bool UniHub::analogWrite(uint8_t pin, uint8_t value)
-{
+// =====================================================
+// Аналоговая запись PWM
+// =====================================================
+
+bool UniHub::analogWrite(uint8_t pin, uint8_t value) {
+
     if (pin != P11 &&
+        pin != P12 &&
         pin != P13 &&
         pin != P14 &&
-        pin != P15 &&
-        pin != P12)
-    {
+        pin != P15) {
         return false;
     }
 
@@ -194,4 +288,3 @@ bool UniHub::analogWrite(uint8_t pin, uint8_t value)
         length
     );
 }
-
