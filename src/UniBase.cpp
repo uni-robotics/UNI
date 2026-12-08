@@ -1,4 +1,5 @@
 #include "UniBase.h"
+#include "UniAttachmentManager.h"
 
 using namespace uni_detail;
 
@@ -204,6 +205,17 @@ void UniBase::begin(const char* robotName) {
   _stillRefR = _cntR;
 
   initOLED();
+    // Запуск отдельной I2C-шины для насадок.
+  UniAttachmentManager& attachments = uniAttachmentManager();
+
+  if (attachments.begin(15, 14, 100000)) {
+    uint8_t found = attachments.discover();
+
+    Serial.print("Найдено насадок: ");
+    Serial.println(found);
+  } else {
+    Serial.println("Ошибка запуска шины насадок");
+  }
   _uartLastRxTime = millis();
 
   pinMode(_cfg.ledPin, OUTPUT);
@@ -1524,6 +1536,11 @@ void UniBase::updateDisplay() {
     _display->setCursor(0, 18); _display->print("X: "); _display->print(dispX, 0); _display->print(" mm");
     _display->setCursor(70, 18); _display->print("Y: "); _display->print(dispY, 0); _display->print(" mm");
     _display->setCursor(0, 30); _display->print("Angle: "); _display->print(dispT * RAD2DEG, 0); _display->print((char)247);
+        // Количество обнаруженных внешних насадок.
+    _display->setCursor(104, 30);
+    _display->print("N:");
+    _display->print(uniAttachmentManager().count());
+    
     _display->setCursor(0, 42); _display->print("L: "); _display->print(_encoders.getLeftTicks());
     _display->setCursor(70, 42); _display->print("R: "); _display->print(_encoders.getRightTicks());
     _display->setCursor(0, 55); _display->print(cmdBuf);
