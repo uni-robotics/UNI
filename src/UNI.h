@@ -9,5 +9,6 @@
 #include "UniAttachmentProtocol.h"
 #include "UniAttachmentManager.h"
 #include "UniHub.h"
+#include "UniLight.h"
 
 #endif

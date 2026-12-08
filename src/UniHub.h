@@ -19,7 +19,6 @@ enum UNIHubPin : uint8_t {
 };
 
 static const uint16_t UNI_HUB_DEVICE_ID = 0x0001;
-static const uint16_t UNI_LIGHT_DEVICE_ID = 0x0002;
 
 class UniHub {
 public:
