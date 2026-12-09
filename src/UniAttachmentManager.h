@@ -34,6 +34,9 @@ public:
 
     // Поиск насадки по типу.
     int8_t findById(uint16_t deviceId) const;
+    // Поиск насадки по типу и порядковому номеру.
+    // occurrence = 0 — первая, 1 — вторая, 2 — третья.
+    int8_t findById(uint16_t deviceId, uint8_t occurrence) const;
 
     // Поиск конкретной насадки по уникальному UID.
     int8_t findByUID(const uint8_t uid[12]) const;

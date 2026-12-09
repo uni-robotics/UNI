@@ -147,9 +147,25 @@ const UniAttachmentInfo* UniAttachmentManager::device(uint8_t index) const {
 }
 
 int8_t UniAttachmentManager::findById(uint16_t deviceId) const {
+    return findById(deviceId, 0);
+}
+
+
+int8_t UniAttachmentManager::findById(
+    uint16_t deviceId,
+    uint8_t occurrence
+) const {
+
+    uint8_t found = 0;
+
     for (uint8_t i = 0; i < _count; ++i) {
         if (_devices[i].deviceId == deviceId) {
-            return (int8_t)i;
+
+            if (found == occurrence) {
+                return (int8_t)i;
+            }
+
+            found++;
         }
     }
 

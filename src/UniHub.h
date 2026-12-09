@@ -58,6 +58,9 @@ private:
 
     uint16_t _deviceId;
 
+    // Порядковый номер платы среди устройств одного типа.
+    uint8_t _occurrence;
+
     uint8_t _uid[12];
 
     bool _useUID;

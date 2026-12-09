@@ -1,35 +1,42 @@
-
 #include "UNIHub.h"
 #include <string.h>
+
+// Количество автоматически созданных объектов UniHub.
+static uint8_t g_uniHubAutoIndex = 0;
 
 // =====================================================
 // Конструкторы
 // =====================================================
 
-// Выбор первой найденной насадки UNISens по Device ID.
+// Автоматический выбор платы по порядку обнаружения.
 UniHub::UniHub()
     : _manager(uniAttachmentManager()),
       _deviceId(UNI_HUB_DEVICE_ID),
+      _occurrence(g_uniHubAutoIndex++),
       _useUID(false),
       _address(0) {
 
     memset(_uid, 0, sizeof(_uid));
 }
 
-// Выбор насадки по Device ID с указанием менеджера.
+
+// Выбор по Device ID с указанием менеджера.
 UniHub::UniHub(UniAttachmentManager& manager, uint16_t deviceId)
     : _manager(manager),
       _deviceId(deviceId),
+      _occurrence(g_uniHubAutoIndex++),
       _useUID(false),
       _address(0) {
 
     memset(_uid, 0, sizeof(_uid));
 }
+
 
 // Выбор конкретной насадки по UID.
 UniHub::UniHub(const uint8_t uid[12])
     : _manager(uniAttachmentManager()),
       _deviceId(0),
+      _occurrence(0),
       _useUID(true),
       _address(0) {
 
@@ -40,11 +47,13 @@ UniHub::UniHub(const uint8_t uid[12])
     }
 }
 
+
 // Выбор по UID с указанием менеджера.
 UniHub::UniHub(UniAttachmentManager& manager,
                const uint8_t uid[12])
     : _manager(manager),
       _deviceId(0),
+      _occurrence(0),
       _useUID(true),
       _address(0) {
 
@@ -66,7 +75,7 @@ bool UniHub::begin() {
     if (_useUID) {
         index = _manager.findByUID(_uid);
     } else {
-        index = _manager.findById(_deviceId);
+        index = _manager.findById(_deviceId, _occurrence);
     }
 
     if (index < 0) {
@@ -98,7 +107,7 @@ uint8_t UniHub::address() const {
     if (_useUID) {
         index = _manager.findByUID(_uid);
     } else {
-        index = _manager.findById(_deviceId);
+        index = _manager.findById(_deviceId, _occurrence);
     }
 
     if (index < 0) {
@@ -114,7 +123,6 @@ uint8_t UniHub::address() const {
 
     return info->address;
 }
-
 
 // =====================================================
 // Отправка команды
