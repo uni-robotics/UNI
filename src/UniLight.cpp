@@ -7,7 +7,8 @@ UniLight::UniLight()
         UNI_LIGHT_PIN,
         NEO_GRB + NEO_KHZ800
       ),
-      _initialized(false) {
+      _initialized(false), 
+      _brightnessBaseSaved(false) {
 }
 
 bool UniLight::ensureReady() {
@@ -49,7 +50,26 @@ void UniLight::brightness(int value) {
     if (!ensureReady()) return;
 
     value = constrain(value, 0, 100);
-    _pixels.setBrightness(value * 255 / 100);
+
+    // Сохраняем исходные цвета только один раз
+    if (!_brightnessBaseSaved) {
+        for (int i = 0; i < UNI_LIGHT_NUM_PIXELS; i++) {
+            _brightnessBase[i] = _pixels.getPixelColor(i);
+        }
+
+        _brightnessBaseSaved = true;
+    }
+
+    // Восстанавливаем исходные цвета
+    for (int i = 0; i < UNI_LIGHT_NUM_PIXELS; i++) {
+        _pixels.setPixelColor(i, _brightnessBase[i]);
+    }
+
+    // Устанавливаем новую яркость
+    uint8_t pixelBrightness =
+        (value * UNI_LIGHT_MAX_BRIGHTNESS) / 100;
+
+    _pixels.setBrightness(pixelBrightness);
     _pixels.show();
 }
 

@@ -65,6 +65,9 @@ public:
                  int rotations);
 
 private:
+    uint32_t _brightnessBase[UNI_LIGHT_NUM_PIXELS];
+    bool _brightnessBaseSaved;
+
     bool ensureReady();
 
     UniLightRGB convertPercentToRGB(int r, int g, int b);
