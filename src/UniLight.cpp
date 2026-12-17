@@ -1,5 +1,6 @@
 
 #include "UniLight.h"
+#include "UniBoard.h"
 
 UniLight::UniLight()
     : _pixels(
@@ -17,6 +18,7 @@ bool UniLight::ensureReady() {
             return false;
         }
 
+        _pixels.setPin(UniBoard::pins().ports[6]);
         _pixels.begin();
         _pixels.setBrightness(UNI_LIGHT_MAX_BRIGHTNESS);
         _pixels.clear();

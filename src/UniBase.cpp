@@ -208,7 +208,12 @@ void UniBase::begin(const char* robotName) {
     // Запуск отдельной I2C-шины для насадок.
   UniAttachmentManager& attachments = uniAttachmentManager();
 
-  if (attachments.begin(15, 14, 100000)) {
+  const UniBoardPins& boardPins = UniBoard::pins();
+
+  if (attachments.begin(
+        boardPins.ports[3],  // P4 — SDA
+        boardPins.ports[2],  // P3 — SCL
+        100000)) {
     uint8_t found = attachments.discover();
 
     Serial.print("Найдено насадок: ");
