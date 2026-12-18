@@ -16,7 +16,8 @@ static const UniBoardPins BOARD_V2 = {
   18, 19, 35, 34,     // LM_C1, LM_C2, RM_C1, RM_C2
   5, 36,              // BUILTIN, BAT_CTRL (SENSOR_VP)
   14, 27,             // UART RX/TX: как и на V1, выведен на порты P6/P5
-  {32, 33, 25, 26, 27, 14, 13, 4} // P1_POGO..P8_POGO
+  {33, 13, 14, 25, 26, 27, 32, 4} // P1_POGO..P8_POGO
+  // {32, 33, 25, 26, 27, 14, 13, 4} // P1_POGO..P8_POGO
 };
 
 // ============ Калибровка движения ============
