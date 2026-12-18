@@ -25,7 +25,6 @@ void setup() {
 }
 
 void loop() {
-
   // 1. Все светодиоды — красный
   Serial.println("1. ALL RED");
   light.all(100, 0, 0);
@@ -140,6 +139,76 @@ void loop() {
   // 16. Загрузка
   Serial.println("16. LOADING");
   light.loading(100, 100, 100, 3000, 3);
+  light.clear();
+  delay(500);
+
+  // 17. Стрелка вверх
+  Serial.println("17. ARROW UP");
+  light.arrowUp(100, 0, 0);
+  delay(1500);
+  light.clear();
+  delay(500);
+
+  // 18. Стрелка вниз
+  Serial.println("18. ARROW DOWN");
+  light.arrowDown(0, 100, 0);
+  delay(1500);
+  light.clear();
+  delay(500);
+
+  // 19. Стрелка влево
+  Serial.println("19. ARROW LEFT");
+  light.arrowLeft(0, 0, 100);
+  delay(1500);
+  light.clear();
+  delay(500);
+
+  // 20. Стрелка вправо
+  Serial.println("20. ARROW RIGHT");
+  light.arrowRight(100, 100, 0);
+  delay(1500);
+  light.clear();
+  delay(500);
+
+  // 21. Улыбающийся смайлик
+  Serial.println("21. SMILE");
+  light.smile(0, 100, 0);
+  delay(2000);
+  light.clear();
+  delay(500);
+
+  // 22. Верхний сектор
+  Serial.println("25. SECTOR 1");
+  light.sector(1, 100, 0, 0);
+  delay(1500);
+  light.clear();
+  delay(500);
+
+  // 23. Левый сектор
+  Serial.println("26. SECTOR 2");
+  light.sector(2, 0, 100, 0);
+  delay(1500);
+  light.clear();
+  delay(500);
+
+  // 24. Нижний сектор
+  Serial.println("27. SECTOR 3");
+  light.sector(3, 0, 0, 100);
+  delay(1500);
+  light.clear();
+  delay(500);
+
+  // 25. Правый сектор
+  Serial.println("28. SECTOR 4");
+  light.sector(4, 100, 100, 0);
+  delay(1500);
+  light.clear();
+  delay(500);
+
+  // 26. Три сектора одновременно
+  Serial.println("29. THREE SECTORS");
+  light.sectors(3, 100, 0, 100);
+  delay(2000);
   light.clear();
   delay(500);
 
